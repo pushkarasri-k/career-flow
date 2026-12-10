@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .database import Base, SessionLocal, engine
-from .routes import applications, deadlines, leads, projects
+from .routes import applications, certifications, deadlines, leads, projects, resume 
 from .seed import seed
 
 
@@ -29,7 +29,8 @@ app.include_router(applications.router)
 app.include_router(projects.router)
 app.include_router(leads.router)
 app.include_router(deadlines.router)
-
+app.include_router(certifications.router)
+app.include_router(resume.router)
 
 @app.get("/api/health")
 def health():

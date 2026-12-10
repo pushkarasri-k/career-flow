@@ -135,6 +135,14 @@ export default function Resume() {
           margin: 4px 0;
           font-size: 14px;
         }
+        .resume-project-description {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          line-height: 1.5;
+        }
+        .resume-project-tech {
+          font-style: italic;
+        }
         .resume-actions {
           display: flex;
           gap: 10px;
@@ -298,7 +306,19 @@ export default function Resume() {
               projects.map((project) => (
                 <div className="resume-item" key={project.id}>
                   <strong>{project.title}</strong>
-                  <p>{(project.tech_stack || []).join(", ")}</p>
+
+                  {project.description && (
+                    <p className="resume-project-description">
+                      {project.description}
+                    </p>
+                  )}
+
+                  {(project.tech_stack || []).length > 0 && (
+                    <p className="resume-project-tech">
+                      {(project.tech_stack || []).join(", ")}
+                    </p>
+                  )}
+
                   {project.github_url && (
                     <a href={project.github_url} target="_blank" rel="noreferrer">
                       GitHub Repository
@@ -332,4 +352,3 @@ export default function Resume() {
     </div>
   );
 }
-

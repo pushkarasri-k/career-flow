@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+
 import {
   DndContext,
   DragOverlay,
@@ -195,10 +195,6 @@ export default function ApplicationTracker() {
   </div>
 
   <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-    <Link to="/resume" className="btn ghost">
-      My Resume
-    </Link>
-
     <button className="btn primary" onClick={openAdd}>
       <Plus size={16} /> Add application
     </button>

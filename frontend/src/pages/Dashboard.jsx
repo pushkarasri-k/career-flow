@@ -251,6 +251,7 @@ export default function Dashboard() {
           ))}
         </div>
 
+        {/* Upcoming Deadlines with ML risk labels */}
         <div className="panel">
           <div className="panel-header">
             <h2>
@@ -312,7 +313,7 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* Certification Tracker and My Resume */}
+      {/* Certification Tracker */}
       <section className="panels">
         <div className="panel">
           <div className="panel-header">
@@ -339,9 +340,11 @@ export default function Dashboard() {
             <div className="list-item" key={cert.id}>
               <div>
                 <strong>{cert.name}</strong>
+
                 {cert.organization && (
                   <span className="muted">{cert.organization}</span>
                 )}
+
                 {cert.certificate_url && (
                   <a
                     href={cert.certificate_url}
@@ -365,7 +368,10 @@ export default function Dashboard() {
             </div>
           ))}
         </div>
+      </section>
 
+      {/* Functional My Resume card on the main Dashboard */}
+      <section className="panels">
         <div className="panel">
           <div className="panel-header">
             <h2>
@@ -373,14 +379,21 @@ export default function Dashboard() {
             </h2>
           </div>
 
-          <p className="empty">
-            Your resume will automatically include the projects and
-            certifications you add to PlacePilot.
+          <p className="muted">
+            Build and manage your professional resume using your
+            personal details, saved projects and certifications.
           </p>
 
           <p className="muted">
-            Resume preview and PDF download are coming next.
+            Your projects and certifications are automatically
+            included in your resume.
           </p>
+
+          <div style={{ marginTop: "16px" }}>
+            <Link to="/resume" className="btn primary">
+              Open My Resume <ArrowRight size={16} />
+            </Link>
+          </div>
         </div>
       </section>
 

@@ -22,6 +22,7 @@ class Project(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String, nullable=False)
+    description = Column(String, nullable=False, default="")
     github_url = Column(String, nullable=False)
     tech_stack = Column(JSON, nullable=False, default=list)
 

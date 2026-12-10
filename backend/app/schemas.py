@@ -34,6 +34,7 @@ class StatusUpdate(_Input):
 # ---------- Projects ----------
 class ProjectCreate(_Input):
     title: str = Field(min_length=1, max_length=120)
+    description: str = Field(default="", max_length=2000)
     github_url: str = Field(min_length=1, max_length=300)
     tech_stack: List[str] = Field(min_length=1)
 

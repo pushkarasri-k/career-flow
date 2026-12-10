@@ -13,13 +13,27 @@ from .seed import seed
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Runs once at startup: create tables, add sample data if empty.
+    # Create tables
     Base.metadata.create_all(bind=engine)
+
+    # Add description column to existing projects table if missing
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(engine)
+    project_columns = [column["name"] for column in inspector.get_columns("projects")]
+
+    if "description" not in project_columns:
+        with engine.begin() as connection:
+            connection.execute(
+                text("ALTER TABLE projects ADD COLUMN description VARCHAR DEFAULT '' NOT NULL")
+            )
+
     db = SessionLocal()
     try:
         seed(db)
     finally:
         db.close()
+
     yield
 
 

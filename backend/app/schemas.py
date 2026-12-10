@@ -65,3 +65,39 @@ class DeadlineCreate(_Input):
 class DeadlineOut(DeadlineCreate):
     id: int
     model_config = ConfigDict(from_attributes=True)
+
+
+
+# ---------- Certifications ----------
+class CertificationCreate(_Input):
+    name: str = Field(min_length=1, max_length=150)
+    organization: str = Field(default="", max_length=150)
+    certificate_url: str = Field(default="", max_length=500)
+
+
+class CertificationOut(CertificationCreate):
+    id: int
+    model_config = ConfigDict(from_attributes=True)
+
+# ---------- Resume ----------
+class ResumeProfileUpdate(_Input):
+    full_name: str = Field(default="", max_length=150)
+    email: str = Field(default="", max_length=150)
+    phone: str = Field(default="", max_length=30)
+    location: str = Field(default="", max_length=150)
+    linkedin_url: str = Field(default="", max_length=300)
+    github_url: str = Field(default="", max_length=300)
+    summary: str = Field(default="", max_length=1000)
+    education: str = Field(default="", max_length=2000)
+    skills: str = Field(default="", max_length=1000)
+
+
+class ResumeProfileOut(ResumeProfileUpdate):
+    id: int
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ResumeOut(BaseModel):
+    profile: Optional[ResumeProfileOut] = None
+    projects: List[ProjectOut]
+    certifications: List[CertificationOut]

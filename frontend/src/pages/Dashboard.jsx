@@ -1,8 +1,10 @@
 
 import {
   ArrowRight,
+  Award,
   Briefcase,
   CalendarDays,
+  FileText,
   Flame,
   FolderKanban,
   Plus,
@@ -17,13 +19,14 @@ import { dayOf, formatDate, monthOf } from "../utils";
 export default function Dashboard() {
   const [leads, setLeads] = useState([]);
   const [deadlines, setDeadlines] = useState([]);
+  const [certifications, setCertifications] = useState([]);
   const [deadlineRisks, setDeadlineRisks] = useState({});
   const [modal, setModal] = useState(null);
   const [form, setForm] = useState({});
   const [formError, setFormError] = useState("");
   const [pageError, setPageError] = useState("");
 
-  // Automatically get ML risk predictions for deadlines
+  // Automatically get ML risk predictions for deadlines.
   const loadDeadlineRisks = async (items) => {
     const results = {};
 
@@ -65,6 +68,10 @@ export default function Dashboard() {
         loadDeadlineRisks(items);
       })
       .catch((e) => setPageError(e.message));
+
+    api.get("/certifications")
+      .then(setCertifications)
+      .catch((e) => setPageError(e.message));
   }, []);
 
   const openModal = (type) => {
@@ -88,7 +95,7 @@ export default function Dashboard() {
         });
 
         setLeads((prev) => [...prev, created]);
-      } else {
+      } else if (modal === "deadline") {
         const created = await api.post("/deadlines", {
           title: form.title,
           company: form.company || "",
@@ -101,6 +108,14 @@ export default function Dashboard() {
 
         setDeadlines(updated);
         loadDeadlineRisks([created]);
+      } else if (modal === "certification") {
+        const created = await api.post("/certifications", {
+          name: form.name,
+          organization: form.organization || "",
+          certificate_url: form.certificate_url || "",
+        });
+
+        setCertifications((prev) => [...prev, created]);
       }
 
       setModal(null);
@@ -133,6 +148,17 @@ export default function Dashboard() {
     }
   };
 
+  const removeCertification = async (id) => {
+    try {
+      await api.del(`/certifications/${id}`);
+      setCertifications((prev) =>
+        prev.filter((cert) => cert.id !== id)
+      );
+    } catch (err) {
+      setPageError(err.message);
+    }
+  };
+
   const getRiskClass = (risk) => {
     if (risk === "High") return "risk-high";
     if (risk === "Medium") return "risk-medium";
@@ -149,6 +175,7 @@ export default function Dashboard() {
 
       {pageError && <div className="error">{pageError}</div>}
 
+      {/* Main navigation cards */}
       <section className="nav-cards">
         <Link to="/applications" className="nav-card">
           <div className="nav-icon">
@@ -175,8 +202,8 @@ export default function Dashboard() {
         </Link>
       </section>
 
+      {/* Hot Leads and Upcoming Deadlines */}
       <section className="panels">
-        {/* Hot Leads */}
         <div className="panel">
           <div className="panel-header">
             <h2>
@@ -224,7 +251,6 @@ export default function Dashboard() {
           ))}
         </div>
 
-        {/* Upcoming Deadlines with ML risk labels */}
         <div className="panel">
           <div className="panel-header">
             <h2>
@@ -286,10 +312,88 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* Add Lead / Deadline Modal */}
+      {/* Certification Tracker and My Resume */}
+      <section className="panels">
+        <div className="panel">
+          <div className="panel-header">
+            <h2>
+              <Award size={18} /> Certification Tracker
+            </h2>
+
+            <button
+              className="icon-btn accent"
+              onClick={() => openModal("certification")}
+              aria-label="Add certification"
+            >
+              <Plus size={18} />
+            </button>
+          </div>
+
+          {certifications.length === 0 && (
+            <p className="empty">
+              No certifications added yet. Click + to add one.
+            </p>
+          )}
+
+          {certifications.map((cert) => (
+            <div className="list-item" key={cert.id}>
+              <div>
+                <strong>{cert.name}</strong>
+                {cert.organization && (
+                  <span className="muted">{cert.organization}</span>
+                )}
+                {cert.certificate_url && (
+                  <a
+                    href={cert.certificate_url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    View Certificate
+                  </a>
+                )}
+              </div>
+
+              <div className="item-right">
+                <button
+                  className="icon-btn danger"
+                  onClick={() => removeCertification(cert.id)}
+                  aria-label="Remove certification"
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="panel">
+          <div className="panel-header">
+            <h2>
+              <FileText size={18} /> My Resume
+            </h2>
+          </div>
+
+          <p className="empty">
+            Your resume will automatically include the projects and
+            certifications you add to PlacePilot.
+          </p>
+
+          <p className="muted">
+            Resume preview and PDF download are coming next.
+          </p>
+        </div>
+      </section>
+
+      {/* Add Lead / Deadline / Certification Modal */}
       {modal && (
         <Modal
-          title={modal === "lead" ? "Add Hot Lead" : "Add Deadline"}
+          title={
+            modal === "lead"
+              ? "Add Hot Lead"
+              : modal === "deadline"
+                ? "Add Deadline"
+                : "Add Certification"
+          }
           onClose={() => setModal(null)}
         >
           <form onSubmit={submit}>
@@ -326,7 +430,7 @@ export default function Dashboard() {
                   />
                 </label>
               </>
-            ) : (
+            ) : modal === "deadline" ? (
               <>
                 <label>
                   Title
@@ -356,6 +460,41 @@ export default function Dashboard() {
                     value={form.due_date || ""}
                     onChange={onChange}
                     required
+                  />
+                </label>
+              </>
+            ) : (
+              <>
+                <label>
+                  Certification Name
+                  <input
+                    name="name"
+                    value={form.name || ""}
+                    onChange={onChange}
+                    required
+                    autoFocus
+                    placeholder="e.g. AWS Cloud Practitioner"
+                  />
+                </label>
+
+                <label>
+                  Issuing Organization (optional)
+                  <input
+                    name="organization"
+                    value={form.organization || ""}
+                    onChange={onChange}
+                    placeholder="e.g. Amazon Web Services"
+                  />
+                </label>
+
+                <label>
+                  Certificate URL (optional)
+                  <input
+                    type="url"
+                    name="certificate_url"
+                    value={form.certificate_url || ""}
+                    onChange={onChange}
+                    placeholder="https://..."
                   />
                 </label>
               </>

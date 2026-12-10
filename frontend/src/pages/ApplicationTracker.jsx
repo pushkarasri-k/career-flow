@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import {
   DndContext,
   DragOverlay,
@@ -188,14 +189,21 @@ export default function ApplicationTracker() {
   return (
     <>
       <div className="page-header">
-        <div>
-          <h1>Application Tracker</h1>
-          <p className="muted">Drag a card to a new column when its status changes.</p>
-        </div>
-        <button className="btn primary" onClick={openAdd}>
-          <Plus size={16} /> Add application
-        </button>
-      </div>
+  <div>
+    <h1>Application Tracker</h1>
+    <p className="muted">Drag a card to a new column when its status changes.</p>
+  </div>
+
+  <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+    <Link to="/resume" className="btn ghost">
+      My Resume
+    </Link>
+
+    <button className="btn primary" onClick={openAdd}>
+      <Plus size={16} /> Add application
+    </button>
+  </div>
+</div>
 
       {pageError && <div className="error">{pageError}</div>}
       {loading && <p className="muted">Loading…</p>}
